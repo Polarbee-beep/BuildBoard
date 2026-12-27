@@ -18,14 +18,18 @@ function validateBody(body) {
   if (budget === undefined || typeof budget !== "number") {
     return "budget is required and must be a number";
   }
+  if (budget < 0) {                                 // new 
+    return "budget must be 0 or greater";
+  }
 
-  return null; // valid
+  return null;
 }
 
 export function listCommissions(req, res) {
   const commissions = model.getAll({
     search: req.query.search,
-    limit: req.query.limit
+    limit: req.query.limit,
+    status: req.query.status          // added
   });
   res.status(200).json(commissions);
 }

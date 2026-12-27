@@ -12,7 +12,7 @@ let commissions = [
 
 let nextId = 2;
 
-export function getAll({ search, limit } = {}) {
+export function getAll({ search, limit, status } = {}) {
   let result = [...commissions];
 
   if (search) {
@@ -24,6 +24,10 @@ export function getAll({ search, limit } = {}) {
         c.buildType.toLowerCase().includes(term) ||
         c.description.toLowerCase().includes(term)
     );
+  }
+
+  if (status) {
+    result = result.filter((c) => c.status === status);
   }
 
   if (limit !== undefined) {
