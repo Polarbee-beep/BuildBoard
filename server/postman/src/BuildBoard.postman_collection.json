@@ -1,0 +1,504 @@
+{
+ "info": {
+  "name": "BuildBoard",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "variable": [
+  {
+   "key": "baseUrl",
+   "value": "http://localhost:3000"
+  }
+ ],
+ "item": [
+  {
+   "name": "GET clients (200)",
+   "request": {
+    "method": "GET",
+    "url": "{{baseUrl}}/api/clients"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "GET clients/abc (400)",
+   "request": {
+    "method": "GET",
+    "url": "{{baseUrl}}/api/clients/abc"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test(\"status 400\", () => pm.response.to.have.status(400));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "POST clients (201)",
+   "request": {
+    "method": "POST",
+    "url": "{{baseUrl}}/api/clients",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\"name\": \"Mira\", \"email\": \"m{{$timestamp}}@example.com\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
+       "pm.collectionVariables.set(\"clientId\", pm.response.json().id);"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "POST clients (400)",
+   "request": {
+    "method": "POST",
+    "url": "{{baseUrl}}/api/clients",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test(\"status 400\", () => pm.response.to.have.status(400));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "GET clients/{{clientId}} (200)",
+   "request": {
+    "method": "GET",
+    "url": "{{baseUrl}}/api/clients/{{clientId}}"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "GET clients/999999 (404)",
+   "request": {
+    "method": "GET",
+    "url": "{{baseUrl}}/api/clients/999999"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test(\"status 404\", () => pm.response.to.have.status(404));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "PUT clients/{{clientId}} (200)",
+   "request": {
+    "method": "PUT",
+    "url": "{{baseUrl}}/api/clients/{{clientId}}",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\"name\": \"Mira\", \"email\": \"m{{$timestamp}}@example.com\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "PUT clients/{{clientId}} (400)",
+   "request": {
+    "method": "PUT",
+    "url": "{{baseUrl}}/api/clients/{{clientId}}",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test(\"status 400\", () => pm.response.to.have.status(400));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "GET commissions (200)",
+   "request": {
+    "method": "GET",
+    "url": "{{baseUrl}}/api/commissions"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "GET commissions?page=0 (400)",
+   "request": {
+    "method": "GET",
+    "url": "{{baseUrl}}/api/commissions?page=0"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test(\"status 400\", () => pm.response.to.have.status(400));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "POST commissions (201)",
+   "request": {
+    "method": "POST",
+    "url": "{{baseUrl}}/api/commissions",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\"clientId\": 1, \"title\": \"Sky island\", \"buildType\": \"Fantasy\", \"description\": \"Floating island\", \"budget\": 120}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
+       "pm.collectionVariables.set(\"commissionId\", pm.response.json().id);"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "POST commissions (400)",
+   "request": {
+    "method": "POST",
+    "url": "{{baseUrl}}/api/commissions",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test(\"status 400\", () => pm.response.to.have.status(400));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "GET commissions/{{commissionId}} (200)",
+   "request": {
+    "method": "GET",
+    "url": "{{baseUrl}}/api/commissions/{{commissionId}}"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "GET commissions/999999 (404)",
+   "request": {
+    "method": "GET",
+    "url": "{{baseUrl}}/api/commissions/999999"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test(\"status 404\", () => pm.response.to.have.status(404));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "PUT commissions/{{commissionId}} (200)",
+   "request": {
+    "method": "PUT",
+    "url": "{{baseUrl}}/api/commissions/{{commissionId}}",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\"clientId\": 1, \"title\": \"Sky island\", \"buildType\": \"Fantasy\", \"description\": \"Floating island\", \"budget\": 120}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "PUT commissions/{{commissionId}} (400)",
+   "request": {
+    "method": "PUT",
+    "url": "{{baseUrl}}/api/commissions/{{commissionId}}",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test(\"status 400\", () => pm.response.to.have.status(400));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "GET clients/1/commissions (200)",
+   "request": {
+    "method": "GET",
+    "url": "{{baseUrl}}/api/clients/1/commissions"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "GET clients/999999/commissions (404)",
+   "request": {
+    "method": "GET",
+    "url": "{{baseUrl}}/api/clients/999999/commissions"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test(\"status 404\", () => pm.response.to.have.status(404));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "GET commissions/1/budget (200)",
+   "request": {
+    "method": "GET",
+    "url": "{{baseUrl}}/api/commissions/1/budget"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "GET commissions/999999/budget (404)",
+   "request": {
+    "method": "GET",
+    "url": "{{baseUrl}}/api/commissions/999999/budget"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test(\"status 404\", () => pm.response.to.have.status(404));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "DELETE commissions/{{commissionId}} (204)",
+   "request": {
+    "method": "DELETE",
+    "url": "{{baseUrl}}/api/commissions/{{commissionId}}"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test(\"status 204\", () => pm.response.to.have.status(204));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "DELETE commissions/999999 (404)",
+   "request": {
+    "method": "DELETE",
+    "url": "{{baseUrl}}/api/commissions/999999"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test(\"status 404\", () => pm.response.to.have.status(404));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "DELETE clients/{{clientId}} (204)",
+   "request": {
+    "method": "DELETE",
+    "url": "{{baseUrl}}/api/clients/{{clientId}}"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test(\"status 204\", () => pm.response.to.have.status(204));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "DELETE clients/999999 (404)",
+   "request": {
+    "method": "DELETE",
+    "url": "{{baseUrl}}/api/clients/999999"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test(\"status 404\", () => pm.response.to.have.status(404));"
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

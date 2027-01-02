@@ -22,7 +22,7 @@ function showMessage(element, message, isError = false) {
 function getFormData() {
   return {
     title: document.getElementById("title").value.trim(),
-    clientName: document.getElementById("clientName").value.trim(),
+    clientId: Number(document.getElementById("clientId").value),
     buildType: document.getElementById("buildType").value.trim(),
     description: document.getElementById("description").value.trim(),
     budget: Number(document.getElementById("budget").value)
@@ -41,13 +41,14 @@ async function readResponse(response) {
 async function loadCommissions() {
   showMessage(listMessage, "Loading commissions...");
   try {
-    const search = searchInput.value.trim();
-    const query = new URLSearchParams({ limit: "100" });
-    if (search) query.set("search", search);
+        const query = new URLSearchParams({ limit: "100" });
+    
 
     const response = await fetch(`${API_URL}?${query.toString()}`);
     const data = await readResponse(response);
-    commissions = Array.isArray(data) ? data : (data.commissions || []);
+    commissions = data.data;
+    const term = searchInput.value.trim().toLowerCase();
+    commissions = commissions.filter((c) => c.title.toLowerCase().includes(term));
     renderCommissions(commissions);
     showMessage(listMessage, commissions.length ? "" : "No commissions found.");
   } catch (error) {
@@ -98,7 +99,19 @@ function renderCommissions(items) {
     deleteButton.textContent = "Delete";
     deleteButton.addEventListener("click", () => deleteCommission(commission.id));
 
-    actions.append(editButton, deleteButton);
+    const kztButton = document.createElement("button");
+    kztButton.type = "button";
+    kztButton.textContent = "In KZT";
+    kztButton.addEventListener("click", async () => {
+      try {
+        const result = await readResponse(await fetch(`${API_URL}/${commission.id}/budget`));
+        budget.textContent = `Budget: ${result.usd} USD = ${result.kzt} KZT`;
+      } catch (error) {
+        showMessage(listMessage, error.message, true);
+      }
+    });
+
+    actions.append(editButton, deleteButton, kztButton);
     card.append(heading, client, type, description, budget, status, actions);
     commissionList.append(card);
   });
@@ -107,7 +120,7 @@ function renderCommissions(items) {
 function startEditing(commission) {
   editingId = commission.id;
   document.getElementById("title").value = commission.title || "";
-  document.getElementById("clientName").value = commission.clientName || "";
+  document.getElementById("clientId").value = commission.clientId;
   document.getElementById("buildType").value = commission.buildType || "";
   document.getElementById("description").value = commission.description || "";
   document.getElementById("budget").value = commission.budget ?? "";

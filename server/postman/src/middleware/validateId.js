@@ -1,7 +1,7 @@
 export function validateId(req, res, next) {
   const id = Number(req.params.id);
 
-  if (!Number.isInteger(id) || id < 1) {
+  if (!Number.isInteger(id) || id < 1 || id > 2147483647) {
     return res.status(400).json({ message: "Invalid id" });
   }
 

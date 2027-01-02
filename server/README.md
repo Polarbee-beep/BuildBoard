@@ -1,52 +1,35 @@
 # BuildBoard Server
 
-BuildBoard is a simple API for managing building commissions. Team members: [add names].
+## Setup
 
-## Install and run
-
-- Node.js 18+ (ES modules)
-- From this folder:
+From `server/`:
 
 ```bash
-npm ci
+npm install
+createdb -U postgres buildboard
+psql -U postgres -d buildboard -f db/schema.sql
+psql -U postgres -d buildboard -f db/seed.sql
+cp .env.example .env
 npm run dev
 ```
 
-Server listens on `http://localhost:3000` (or `process.env.PORT`).
+Edit `.env`: `PORT` (server port), `DATABASE_URL` (your database), `RATES_API_URL` (exchange rates, no key).
 
 ## Endpoints
 
-| Method | Path | Body | Success | Errors |
-|--------|------|------|---------|--------|
-| GET | `/api/commissions` | — | 200 | — |
-| GET | `/api/commissions/:id` | — | 200 | 400, 404 |
-| POST | `/api/commissions` | JSON | 201 | 400 |
-| PUT | `/api/commissions/:id` | JSON | 200 | 400, 404 |
-| DELETE | `/api/commissions/:id` | — | 204 | 400, 404 |
+| Method | Path |
+|---|---|
+| GET | `/api/commissions` |
+| POST | `/api/commissions` |
+| GET | `/api/commissions/:id` |
+| PUT | `/api/commissions/:id` |
+| DELETE | `/api/commissions/:id` |
+| GET | `/api/clients` |
+| POST | `/api/clients` |
+| GET | `/api/clients/:id` |
+| PUT | `/api/clients/:id` |
+| DELETE | `/api/clients/:id` |
+| GET | `/api/clients/:id/commissions` |
+| GET | `/api/commissions/:id/budget` |
 
-Query params on list: `?search=term` and/or `?limit=n`.
-
-Required body fields: `title` (string), `clientName` (string), `buildType` (string), `description` (string), `budget` (number).
-
-## Folder structure
-
-- `src/app.js` — Express app setup and middleware
-- `src/server.js` — starts the server
-- `src/routes/` — route definitions
-- `src/controllers/` — request handlers
-- `src/models/` — in-memory data
-- `src/middleware/` — logger and id validation
-
-## Example
-
-```bash
-curl -X POST http://localhost:3000/api/commissions \
-  -H "Content-Type: application/json" \
-  -d '{"title":"Medieval castle","clientName":"Alex","buildType":"Medieval","description":"A small castle build","budget":100}'
-```
-
-Response (201):
-
-```json
-{"id":2,"title":"Medieval castle","clientName":"Alex","buildType":"Medieval","description":"A small castle build","budget":100,"status":"Pending"}
-```
+`GET /api/commissions` takes `page` and `limit`.
