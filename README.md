@@ -24,4 +24,4 @@ The API runs at `http://localhost:3000/api`; its endpoints are listed in the ser
 
 - Team members: Safiya Sadykova
 - Group: SE-2527
-- GitHub repository: [Add repository URL]
+- GitHub repository: https://github.com/Polarbee-beep/BuildBoard/blob/master/README.md
