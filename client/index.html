@@ -19,8 +19,11 @@
         <label>Commission title
           <input id="title" required minlength="2" placeholder="Example: Medieval castle">
         </label>
-        <label>Client ID
-          <input id="clientId" type="number" min="1" required placeholder="1">
+        <label>Client name
+          <select id="clientId" required></select>
+        </label>
+        <label>Status
+          <select id="status"><option>Pending</option><option>In progress</option><option>Completed</option></select>
         </label>
         <label>Build type
           <input id="buildType" required placeholder="Example: Medieval, modern, fantasy">
@@ -29,7 +32,7 @@
           <textarea id="description" required rows="3" placeholder="Describe the project"></textarea>
         </label>
         <label>Budget
-          <input id="budget" type="number" min="0" step="1" required placeholder="100">
+          <input id="budget" type="number" min="0" step="0.01" required placeholder="100">
         </label>
         <div class="actions">
           <button type="submit" id="save-button">Add commission</button>
@@ -40,6 +43,16 @@
     </section>
 
     <section class="panel">
+      <h2>New client</h2>
+      <form id="client-form">
+        <label>Name <input id="client-name" required minlength="2"></label>
+        <label>Email <input id="client-email" type="email" required></label>
+        <button type="submit">Add client</button>
+      </form>
+      <p id="client-message" class="message" role="status"></p>
+    </section>
+
+    <section class="panel">
       <div class="list-heading">
         <h2>Commissions</h2>
         <button id="refresh-button" class="secondary" type="button">Refresh</button>
@@ -47,6 +60,11 @@
       <input id="search" type="search" placeholder="Search commissions...">
       <p id="list-message" class="message" role="status">Loading commissions...</p>
       <div id="commission-list"></div>
+      <div class="actions">
+        <button id="prev" type="button" class="secondary">Previous</button>
+        <span id="page-info"></span>
+        <button id="next" type="button" class="secondary">Next</button>
+      </div>
     </section>
   </main>
   <footer><a href="https://www.exchangerate-api.com">Rates By Exchange Rate API</a></footer>

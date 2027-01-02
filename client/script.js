@@ -1,5 +1,8 @@
 // The client communicates with the Express server through fetch().
-const API_URL = "http://localhost:3000/api/commissions";
+const BASE_URL = "http://localhost:3000/api";
+const API_URL = `${BASE_URL}/commissions`;
+const LIMIT = 5;
+let page = 1;
 
 const form = document.getElementById("commission-form");
 const formTitle = document.getElementById("form-title");
@@ -23,6 +26,7 @@ function getFormData() {
   return {
     title: document.getElementById("title").value.trim(),
     clientId: Number(document.getElementById("clientId").value),
+    status: document.getElementById("status").value,
     buildType: document.getElementById("buildType").value.trim(),
     description: document.getElementById("description").value.trim(),
     budget: Number(document.getElementById("budget").value)
@@ -41,14 +45,23 @@ async function readResponse(response) {
 async function loadCommissions() {
   showMessage(listMessage, "Loading commissions...");
   try {
-        const query = new URLSearchParams({ limit: "100" });
-    
+    const search = searchInput.value.trim();
+    const query = new URLSearchParams({ page, limit: LIMIT });
+    if (search) query.set("search", search);
 
     const response = await fetch(`${API_URL}?${query.toString()}`);
     const data = await readResponse(response);
+    const pages = Math.max(1, Math.ceil(data.total / LIMIT));
+    if (page > pages) {
+      page = pages;
+      return 
+loadClients();
+loadCommissions();
+    }
     commissions = data.data;
-    const term = searchInput.value.trim().toLowerCase();
-    commissions = commissions.filter((c) => c.title.toLowerCase().includes(term));
+    document.getElementById("page-info").textContent = `Page ${page} of ${pages}`;
+    document.getElementById("prev").disabled = page === 1;
+    document.getElementById("next").disabled = page === pages;
     renderCommissions(commissions);
     showMessage(listMessage, commissions.length ? "" : "No commissions found.");
   } catch (error) {
@@ -99,20 +112,17 @@ function renderCommissions(items) {
     deleteButton.textContent = "Delete";
     deleteButton.addEventListener("click", () => deleteCommission(commission.id));
 
-    const kztButton = document.createElement("button");
-    kztButton.type = "button";
-    kztButton.textContent = "In KZT";
-    kztButton.addEventListener("click", async () => {
-      try {
-        const result = await readResponse(await fetch(`${API_URL}/${commission.id}/budget`));
-        budget.textContent = `Budget: ${result.usd} USD = ${result.kzt} KZT`;
-      } catch (error) {
-        showMessage(listMessage, error.message, true);
-      }
-    });
+    const details = document.createElement("p");
+    details.className = "message";
 
-    actions.append(editButton, deleteButton, kztButton);
-    card.append(heading, client, type, description, budget, status, actions);
+    actions.append(
+      editButton,
+      button("Progress", () => showUpdates(commission.id, details)),
+      button("Add update", () => addUpdate(commission.id, details)),
+      button("In KZT", () => showConverted(commission.id, details)),
+      deleteButton
+    );
+    card.append(heading, client, type, description, budget, status, actions, details);
     commissionList.append(card);
   });
 }
@@ -121,6 +131,7 @@ function startEditing(commission) {
   editingId = commission.id;
   document.getElementById("title").value = commission.title || "";
   document.getElementById("clientId").value = commission.clientId;
+  document.getElementById("status").value = commission.status;
   document.getElementById("buildType").value = commission.buildType || "";
   document.getElementById("description").value = commission.description || "";
   document.getElementById("budget").value = commission.budget ?? "";
@@ -177,6 +188,84 @@ async function deleteCommission(id) {
   }
 }
 
+function button(label, onClick) {
+  const element = document.createElement("button");
+  element.type = "button";
+  element.className = "secondary";
+  element.textContent = label;
+  element.addEventListener("click", onClick);
+  return element;
+}
+
+const getJson = async (url, options) => readResponse(await fetch(url, options));
+const postJson = (url, body) =>
+  getJson(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+
+async function showUpdates(id, element) {
+  try {
+    const updates = await getJson(`${API_URL}/${id}/updates`);
+    element.replaceChildren(...updates.map((u) => {
+      const line = document.createElement("div");
+      line.textContent = `${u.progress}%: ${u.note}`;
+      return line;
+    }));
+    if (!updates.length) element.textContent = "No updates yet.";
+  } catch (error) {
+    showMessage(element, error.message, true);
+  }
+}
+
+async function addUpdate(id, element) {
+  const note = window.prompt("What was done?");
+  if (note === null) return;
+  const progress = window.prompt("Progress (0-100)");
+  if (progress === null) return;
+  try {
+    await postJson(`${API_URL}/${id}/updates`, { note, progress: progress.trim() ? Number(progress) : null });
+    await showUpdates(id, element);
+  } catch (error) {
+    showMessage(element, error.message, true);
+  }
+}
+
+async function showConverted(id, element) {
+  try {
+    const result = await getJson(`${API_URL}/${id}/budget?currency=KZT`);
+    showMessage(element, `${result.amountUsd} USD = ${result.converted} KZT`);
+  } catch (error) {
+    showMessage(element, error.message, true);
+  }
+}
+
+async function loadClients() {
+  try {
+    const clients = await getJson(`${BASE_URL}/clients`);
+    document.getElementById("clientId").replaceChildren(
+      new Option("Select a client", ""), ...clients.map((c) => new Option(c.name, c.id)));
+  } catch (error) {
+    showMessage(formMessage, error.message, true);
+  }
+}
+
+document.getElementById("client-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const message = document.getElementById("client-message");
+  try {
+    await postJson(`${BASE_URL}/clients`, {
+      name: document.getElementById("client-name").value,
+      email: document.getElementById("client-email").value
+    });
+    event.target.reset();
+    showMessage(message, "Client added.");
+    await loadClients();
+  } catch (error) {
+    showMessage(message, error.message, true);
+  }
+});
+
+document.getElementById("prev").addEventListener("click", () => { page--; loadCommissions(); });
+document.getElementById("next").addEventListener("click", () => { page++; loadCommissions(); });
+
 form.addEventListener("submit", saveCommission);
 cancelEditButton.addEventListener("click", resetForm);
 refreshButton.addEventListener("click", loadCommissions);
@@ -184,7 +273,7 @@ refreshButton.addEventListener("click", loadCommissions);
 let searchTimeout;
 searchInput.addEventListener("input", () => {
   clearTimeout(searchTimeout);
-  searchTimeout = setTimeout(loadCommissions, 250);
+  searchTimeout = setTimeout(() => { page = 1; loadCommissions(); }, 250);
 });
 
 loadCommissions();

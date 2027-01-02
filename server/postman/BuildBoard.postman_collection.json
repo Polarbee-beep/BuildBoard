@@ -11,10 +11,10 @@
  ],
  "item": [
   {
-   "name": "GET clients (200)",
+   "name": "List commissions",
    "request": {
     "method": "GET",
-    "url": "{{baseUrl}}/api/clients"
+    "url": "{{baseUrl}}/api/commissions?page=1&limit=2"
    },
    "event": [
     {
@@ -28,184 +28,7 @@
    ]
   },
   {
-   "name": "GET clients/abc (400)",
-   "request": {
-    "method": "GET",
-    "url": "{{baseUrl}}/api/clients/abc"
-   },
-   "event": [
-    {
-     "listen": "test",
-     "script": {
-      "exec": [
-       "pm.test(\"status 400\", () => pm.response.to.have.status(400));"
-      ]
-     }
-    }
-   ]
-  },
-  {
-   "name": "POST clients (201)",
-   "request": {
-    "method": "POST",
-    "url": "{{baseUrl}}/api/clients",
-    "header": [
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "body": {
-     "mode": "raw",
-     "raw": "{\"name\": \"Mira\", \"email\": \"m{{$timestamp}}@example.com\"}"
-    }
-   },
-   "event": [
-    {
-     "listen": "test",
-     "script": {
-      "exec": [
-       "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
-       "pm.collectionVariables.set(\"clientId\", pm.response.json().id);"
-      ]
-     }
-    }
-   ]
-  },
-  {
-   "name": "POST clients (400)",
-   "request": {
-    "method": "POST",
-    "url": "{{baseUrl}}/api/clients",
-    "header": [
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "body": {
-     "mode": "raw",
-     "raw": "{}"
-    }
-   },
-   "event": [
-    {
-     "listen": "test",
-     "script": {
-      "exec": [
-       "pm.test(\"status 400\", () => pm.response.to.have.status(400));"
-      ]
-     }
-    }
-   ]
-  },
-  {
-   "name": "GET clients/{{clientId}} (200)",
-   "request": {
-    "method": "GET",
-    "url": "{{baseUrl}}/api/clients/{{clientId}}"
-   },
-   "event": [
-    {
-     "listen": "test",
-     "script": {
-      "exec": [
-       "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
-      ]
-     }
-    }
-   ]
-  },
-  {
-   "name": "GET clients/999999 (404)",
-   "request": {
-    "method": "GET",
-    "url": "{{baseUrl}}/api/clients/999999"
-   },
-   "event": [
-    {
-     "listen": "test",
-     "script": {
-      "exec": [
-       "pm.test(\"status 404\", () => pm.response.to.have.status(404));"
-      ]
-     }
-    }
-   ]
-  },
-  {
-   "name": "PUT clients/{{clientId}} (200)",
-   "request": {
-    "method": "PUT",
-    "url": "{{baseUrl}}/api/clients/{{clientId}}",
-    "header": [
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "body": {
-     "mode": "raw",
-     "raw": "{\"name\": \"Mira\", \"email\": \"m{{$timestamp}}@example.com\"}"
-    }
-   },
-   "event": [
-    {
-     "listen": "test",
-     "script": {
-      "exec": [
-       "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
-      ]
-     }
-    }
-   ]
-  },
-  {
-   "name": "PUT clients/{{clientId}} (400)",
-   "request": {
-    "method": "PUT",
-    "url": "{{baseUrl}}/api/clients/{{clientId}}",
-    "header": [
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "body": {
-     "mode": "raw",
-     "raw": "{}"
-    }
-   },
-   "event": [
-    {
-     "listen": "test",
-     "script": {
-      "exec": [
-       "pm.test(\"status 400\", () => pm.response.to.have.status(400));"
-      ]
-     }
-    }
-   ]
-  },
-  {
-   "name": "GET commissions (200)",
-   "request": {
-    "method": "GET",
-    "url": "{{baseUrl}}/api/commissions"
-   },
-   "event": [
-    {
-     "listen": "test",
-     "script": {
-      "exec": [
-       "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
-      ]
-     }
-    }
-   ]
-  },
-  {
-   "name": "GET commissions?page=0 (400)",
+   "name": "List: bad page",
    "request": {
     "method": "GET",
     "url": "{{baseUrl}}/api/commissions?page=0"
@@ -222,7 +45,184 @@
    ]
   },
   {
-   "name": "POST commissions (201)",
+   "name": "Create client",
+   "request": {
+    "method": "POST",
+    "url": "{{baseUrl}}/api/clients",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"name\": \"Mira\",\n  \"email\": \"mira{{$timestamp}}@example.com\"\n}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
+       "pm.collectionVariables.set(\"clientId\", pm.response.json().id);"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Create client: duplicate email",
+   "request": {
+    "method": "POST",
+    "url": "{{baseUrl}}/api/clients",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"name\": \"Alex\",\n  \"email\": \"alex@example.com\"\n}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test(\"status 409\", () => pm.response.to.have.status(409));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "List clients",
+   "request": {
+    "method": "GET",
+    "url": "{{baseUrl}}/api/clients"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "List clients: wrong path",
+   "request": {
+    "method": "GET",
+    "url": "{{baseUrl}}/api/client"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test(\"status 404\", () => pm.response.to.have.status(404));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Get client",
+   "request": {
+    "method": "GET",
+    "url": "{{baseUrl}}/api/clients/{{clientId}}"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Get client: unknown id",
+   "request": {
+    "method": "GET",
+    "url": "{{baseUrl}}/api/clients/999999"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test(\"status 404\", () => pm.response.to.have.status(404));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Update client",
+   "request": {
+    "method": "PUT",
+    "url": "{{baseUrl}}/api/clients/{{clientId}}",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"name\": \"Mira K\",\n  \"email\": \"k{{$timestamp}}@example.com\"\n}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Update client: missing email",
+   "request": {
+    "method": "PUT",
+    "url": "{{baseUrl}}/api/clients/{{clientId}}",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"name\": \"Mira\"\n}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test(\"status 400\", () => pm.response.to.have.status(400));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Create commission",
    "request": {
     "method": "POST",
     "url": "{{baseUrl}}/api/commissions",
@@ -234,7 +234,7 @@
     ],
     "body": {
      "mode": "raw",
-     "raw": "{\"clientId\": 1, \"title\": \"Sky island\", \"buildType\": \"Fantasy\", \"description\": \"Floating island\", \"budget\": 120}"
+     "raw": "{\n  \"clientId\": 1,\n  \"title\": \"Sky island\",\n  \"buildType\": \"Fantasy\",\n  \"description\": \"Floating island\",\n  \"budget\": 120\n}"
     }
    },
    "event": [
@@ -250,7 +250,7 @@
    ]
   },
   {
-   "name": "POST commissions (400)",
+   "name": "Create commission: unknown client",
    "request": {
     "method": "POST",
     "url": "{{baseUrl}}/api/commissions",
@@ -262,7 +262,7 @@
     ],
     "body": {
      "mode": "raw",
-     "raw": "{}"
+     "raw": "{\n  \"clientId\": 999999,\n  \"title\": \"Sky island\",\n  \"buildType\": \"Fantasy\",\n  \"description\": \"Floating island\",\n  \"budget\": 120\n}"
     }
    },
    "event": [
@@ -277,7 +277,7 @@
    ]
   },
   {
-   "name": "GET commissions/{{commissionId}} (200)",
+   "name": "Get commission",
    "request": {
     "method": "GET",
     "url": "{{baseUrl}}/api/commissions/{{commissionId}}"
@@ -294,7 +294,7 @@
    ]
   },
   {
-   "name": "GET commissions/999999 (404)",
+   "name": "Get commission: unknown id",
    "request": {
     "method": "GET",
     "url": "{{baseUrl}}/api/commissions/999999"
@@ -311,7 +311,7 @@
    ]
   },
   {
-   "name": "PUT commissions/{{commissionId}} (200)",
+   "name": "Update commission",
    "request": {
     "method": "PUT",
     "url": "{{baseUrl}}/api/commissions/{{commissionId}}",
@@ -323,7 +323,7 @@
     ],
     "body": {
      "mode": "raw",
-     "raw": "{\"clientId\": 1, \"title\": \"Sky island\", \"buildType\": \"Fantasy\", \"description\": \"Floating island\", \"budget\": 120}"
+     "raw": "{\n  \"clientId\": 1,\n  \"title\": \"Sky island\",\n  \"buildType\": \"Fantasy\",\n  \"description\": \"Floating island\",\n  \"budget\": 120,\n  \"status\": \"In progress\"\n}"
     }
    },
    "event": [
@@ -338,7 +338,7 @@
    ]
   },
   {
-   "name": "PUT commissions/{{commissionId}} (400)",
+   "name": "Update commission: missing title",
    "request": {
     "method": "PUT",
     "url": "{{baseUrl}}/api/commissions/{{commissionId}}",
@@ -350,7 +350,7 @@
     ],
     "body": {
      "mode": "raw",
-     "raw": "{}"
+     "raw": "{\n  \"clientId\": 1\n}"
     }
    },
    "event": [
@@ -365,7 +365,7 @@
    ]
   },
   {
-   "name": "GET clients/1/commissions (200)",
+   "name": "Client commissions (JOIN)",
    "request": {
     "method": "GET",
     "url": "{{baseUrl}}/api/clients/1/commissions"
@@ -382,7 +382,7 @@
    ]
   },
   {
-   "name": "GET clients/999999/commissions (404)",
+   "name": "Client commissions: unknown client",
    "request": {
     "method": "GET",
     "url": "{{baseUrl}}/api/clients/999999/commissions"
@@ -399,10 +399,65 @@
    ]
   },
   {
-   "name": "GET commissions/1/budget (200)",
+   "name": "Create update",
+   "request": {
+    "method": "POST",
+    "url": "{{baseUrl}}/api/commissions/{{commissionId}}/updates",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"note\": \"Foundation done\",\n  \"progress\": 20\n}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
+       "pm.collectionVariables.set(\"updateId\", pm.response.json().id);"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Create update: progress over 100",
+   "request": {
+    "method": "POST",
+    "url": "{{baseUrl}}/api/commissions/{{commissionId}}/updates",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"note\": \"Foundation done\",\n  \"progress\": 150\n}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test(\"status 400\", () => pm.response.to.have.status(400));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "List updates (JOIN)",
    "request": {
     "method": "GET",
-    "url": "{{baseUrl}}/api/commissions/1/budget"
+    "url": "{{baseUrl}}/api/commissions/{{commissionId}}/updates"
    },
    "event": [
     {
@@ -416,10 +471,10 @@
    ]
   },
   {
-   "name": "GET commissions/999999/budget (404)",
+   "name": "List updates: unknown commission",
    "request": {
     "method": "GET",
-    "url": "{{baseUrl}}/api/commissions/999999/budget"
+    "url": "{{baseUrl}}/api/commissions/999999/updates"
    },
    "event": [
     {
@@ -433,7 +488,75 @@
    ]
   },
   {
-   "name": "DELETE commissions/{{commissionId}} (204)",
+   "name": "Convert budget (external API)",
+   "request": {
+    "method": "GET",
+    "url": "{{baseUrl}}/api/commissions/1/budget?currency=KZT"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Convert budget: bad currency",
+   "request": {
+    "method": "GET",
+    "url": "{{baseUrl}}/api/commissions/1/budget?currency=12"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test(\"status 400\", () => pm.response.to.have.status(400));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Delete update",
+   "request": {
+    "method": "DELETE",
+    "url": "{{baseUrl}}/api/updates/{{updateId}}"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test(\"status 204\", () => pm.response.to.have.status(204));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Delete update: unknown id",
+   "request": {
+    "method": "DELETE",
+    "url": "{{baseUrl}}/api/updates/999999"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test(\"status 404\", () => pm.response.to.have.status(404));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Delete commission",
    "request": {
     "method": "DELETE",
     "url": "{{baseUrl}}/api/commissions/{{commissionId}}"
@@ -450,24 +573,24 @@
    ]
   },
   {
-   "name": "DELETE commissions/999999 (404)",
+   "name": "Delete commission: invalid id",
    "request": {
     "method": "DELETE",
-    "url": "{{baseUrl}}/api/commissions/999999"
+    "url": "{{baseUrl}}/api/commissions/abc"
    },
    "event": [
     {
      "listen": "test",
      "script": {
       "exec": [
-       "pm.test(\"status 404\", () => pm.response.to.have.status(404));"
+       "pm.test(\"status 400\", () => pm.response.to.have.status(400));"
       ]
      }
     }
    ]
   },
   {
-   "name": "DELETE clients/{{clientId}} (204)",
+   "name": "Delete client",
    "request": {
     "method": "DELETE",
     "url": "{{baseUrl}}/api/clients/{{clientId}}"
@@ -484,17 +607,17 @@
    ]
   },
   {
-   "name": "DELETE clients/999999 (404)",
+   "name": "Delete client: has commissions",
    "request": {
     "method": "DELETE",
-    "url": "{{baseUrl}}/api/clients/999999"
+    "url": "{{baseUrl}}/api/clients/1"
    },
    "event": [
     {
      "listen": "test",
      "script": {
       "exec": [
-       "pm.test(\"status 404\", () => pm.response.to.have.status(404));"
+       "pm.test(\"status 409\", () => pm.response.to.have.status(409));"
       ]
      }
     }

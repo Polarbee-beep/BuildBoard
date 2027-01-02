@@ -10,12 +10,15 @@ BuildBoard is a basic web application for managing building commissions. Users c
 - `server/src/server.js` — start the server.
 - `server/src/routes/` — API route definitions.
 - `server/src/controllers/` — request handling.
-- `server/src/models/` — SQL queries.
+- `server/src/models/` — SQL queries and external API access.
 - `server/src/middleware/` — logger and validation middleware.
 
 ## Run the project
 
-See [server/README.md](server/README.md), then open `client/index.html`.
+1. Follow the setup steps in [server/README.md](server/README.md) (database, `.env`, `npm run dev`).
+2. Open `client/index.html` in a browser.
+
+The API runs at `http://localhost:3000/api`; its endpoints are listed in the server README.
 
 ## Team
 
